@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Phasmo Imposter Picker</title>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <h1>Phasmophobia — Imposter Picker</h1>
+  <div>
+    <input id="name" placeholder="Enter your name">
+    <input id="roomCode" placeholder="Room code">
+    <button onclick="createRoom()">Create Room</button>
+    <button onclick="joinRoom()">Join Room</button>
+  </div>
+  <button onclick="getRole()">Reveal My Role</button>
+  <div id="role"></div>
+  <script>
+    const socket = io();
+    function createRoom(){
+      let name=document.getElementById("name").value;
+      socket.emit("createRoom",{name:name,capacity:4});
+    }
+    function joinRoom(){
+      let name=document.getElementById("name").value;
+      let code=document.getElementById("roomCode").value;
+      socket.emit("joinRoom",{name:name,code:code});
+    }
+    function getRole(){
+      socket.emit("getRole");
+    }
+    socket.on("yourRole",(role)=>{
+      document.getElementById("role").innerText="Your role: "+role;
+    });
+    socket.on("roomCreated",(data)=>alert("Room code: "+data.code));
+    socket.on("joined",(data)=>alert("Joined room "+data.code));
+    socket.on("errorMsg",(msg)=>alert(msg));
+  </script>
+</body>
+</html>
